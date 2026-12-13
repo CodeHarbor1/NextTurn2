@@ -1,0 +1,684 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>NexTurn2</title>
+
+<style>
+:root {
+    --bg:#101827;
+    --panel:#1c293b;
+    --line:#3b4b60;
+    --text:#f4f7fb;
+    --muted:#aab7c8;
+    --blue:#426b9c;
+    --green:#347d65;
+    --gold:#e8bd69;
+}
+
+* {
+    box-sizing:border-box;
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+}
+
+input {
+    -webkit-user-select:text;
+    user-select:text;
+}
+
+html,body {
+    margin:0;
+    min-height:100%;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+    overscroll-behavior:none;
+}
+
+body {
+    padding:12px;
+}
+
+.app {
+    max-width:650px;
+    margin:auto;
+}
+
+header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+h1 {
+    font-size:27px;
+    margin:0;
+}
+
+.subtitle {
+    font-size:11px;
+    color:var(--muted);
+    margin-top:4px;
+}
+
+.panel {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:12px;
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:9px;
+}
+
+.stat {
+    background:#142235;
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:12px;
+    text-align:center;
+}
+
+.stat-value {
+    font-size:28px;
+    font-weight:bold;
+    color:var(--gold);
+}
+
+.stat-label {
+    color:var(--muted);
+    font-size:10px;
+    text-transform:uppercase;
+    margin-top:4px;
+}
+
+.turn-area {
+    text-align:center;
+    padding:8px 0 4px;
+}
+
+.turn-label {
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+.current-name {
+    font-size:clamp(27px,7vw,40px);
+    font-weight:bold;
+    margin:9px 0 5px;
+    color:#7bd5ad;
+    overflow-wrap:anywhere;
+}
+
+.turn-position {
+    color:var(--muted);
+    font-size:12px;
+}
+
+.wheel-wrap {
+    width:min(82vw,390px);
+    aspect-ratio:1;
+    margin:20px auto;
+    position:relative;
+}
+
+.wheel {
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    border:2px solid #53677f;
+    background:#142235;
+    position:relative;
+    overflow:visible;
+    transition:transform .65s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 8px 25px #0005;
+}
+
+.player-position {
+    position:absolute;
+    width:31%;
+    height:31%;
+    margin:0;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:5px;
+    background:#293d55;
+    border:2px solid #53677f;
+    color:#dce5ef;
+    font-size:clamp(10px,2.8vw,14px);
+    font-weight:bold;
+    overflow:hidden;
+    overflow-wrap:anywhere;
+    transform:translate(-50%,-50%);
+    transition:background .25s,border .25s;
+}
+
+.player-position.active {
+    background:var(--green);
+    border-color:#a4e5c8;
+    color:white;
+    box-shadow:0 0 15px #57c89b66;
+}
+
+.arrow {
+    position:absolute;
+    z-index:3;
+    width:0;
+    height:0;
+    top:-5px;
+    left:50%;
+    transform:translateX(-50%);
+    border-left:13px solid transparent;
+    border-right:13px solid transparent;
+    border-top:28px solid var(--gold);
+    filter:drop-shadow(0 2px 3px #0008);
+}
+
+.center-circle {
+    position:absolute;
+    width:17%;
+    height:17%;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    background:#101827;
+    border:3px solid var(--gold);
+    border-radius:50%;
+    z-index:2;
+}
+
+button {
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:12px 14px;
+    background:#293b52;
+    color:var(--text);
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:active {
+    transform:scale(.98);
+}
+
+button:disabled {
+    opacity:.4;
+    cursor:not-allowed;
+}
+
+.next-button {
+    width:100%;
+    padding:16px;
+    background:var(--blue);
+    border-color:#628bb8;
+    font-size:18px;
+}
+
+.secondary {
+    background:#293b52;
+}
+
+.danger {
+    background:#513940;
+}
+
+.toggle-button {
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+    background:#26384e;
+}
+
+.manage-content {
+    display:none;
+}
+
+.manage-content.visible {
+    display:block;
+}
+
+.section-title {
+    font-size:14px;
+    font-weight:bold;
+    margin-bottom:12px;
+}
+
+.player-list {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+
+.player-row {
+    display:flex;
+    gap:7px;
+    align-items:center;
+}
+
+.player-row input {
+    flex:1;
+    min-width:0;
+}
+
+.remove-button {
+    padding:10px 13px;
+    background:#513940;
+}
+
+.add-button {
+    width:100%;
+    margin-top:10px;
+}
+
+.manage-actions {
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+}
+
+.manage-actions button {
+    flex:1;
+}
+
+.footer-note {
+    text-align:center;
+    font-size:10px;
+    color:var(--muted);
+    padding:8px;
+}
+
+@media(max-width:380px) {
+    body {padding:9px}
+    .panel {padding:11px}
+    .wheel-wrap {width:min(86vw,350px)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+    <div>
+        <h1>NexTurn2</h1>
+        <div class="subtitle">Rotating player turn tracker</div>
+    </div>
+    <button class="secondary" onclick="resetGame()">↻ Reset</button>
+</header>
+
+<section class="panel">
+
+    <div class="turn-area">
+        <div class="turn-label">Current Player</div>
+        <div class="current-name" id="currentName">Player 1</div>
+        <div class="turn-position" id="positionDisplay">Player 1 of 4</div>
+    </div>
+
+    <div class="wheel-wrap">
+        <div class="arrow"></div>
+        <div class="wheel" id="wheel"></div>
+        <div class="center-circle"></div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value" id="turnDisplay">1</div>
+            <div class="stat-label">Turn</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="roundDisplay">1</div>
+            <div class="stat-label">Round</div>
+        </div>
+    </div>
+
+    <button class="next-button" onclick="nextTurn()" style="margin-top:14px">
+        NEXT TURN →
+    </button>
+
+</section>
+
+<button class="toggle-button" onclick="toggleManage()">
+    <span>Manage Players</span>
+    <span id="manageArrow">＋</span>
+</button>
+
+<section class="panel manage-content" id="manageContent">
+
+    <div class="section-title">Player Names</div>
+
+    <div class="player-list" id="playerList"></div>
+
+    <button class="add-button secondary" onclick="addPlayer()">
+        + Add Player
+    </button>
+
+    <div class="manage-actions">
+        <button class="secondary" onclick="savePlayers()">
+            Save Players
+        </button>
+        <button class="danger" onclick="resetGame()">
+            Reset Game
+        </button>
+    </div>
+
+</section>
+
+<div class="footer-note">
+    Progress automatically saves on this device.
+</div>
+
+</div>
+
+<script>
+
+const STORAGE_KEY = "nexturn2_saved_game";
+
+let players = ["Player 1","Player 2","Player 3","Player 4"];
+let currentIndex = 0;
+let turnNumber = 1;
+let roundNumber = 1;
+let rotation = 0;
+let manageVisible = false;
+
+// Save all game progress locally.
+function saveState() {
+
+    const state = {
+        players,
+        currentIndex,
+        turnNumber,
+        roundNumber,
+        rotation,
+        manageVisible
+    };
+
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+}
+
+// Load saved progress.
+function loadState() {
+
+    try {
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if(!saved) return;
+
+        const state = JSON.parse(saved);
+
+        if(Array.isArray(state.players) && state.players.length>0) {
+
+            players = state.players
+                .filter(name => typeof name === "string")
+                .map(name => name.trim())
+                .filter(name => name.length>0);
+
+            if(players.length===0) {
+                players=["Player 1","Player 2","Player 3","Player 4"];
+            }
+        }
+
+        currentIndex = Number.isInteger(state.currentIndex)
+            ? state.currentIndex : 0;
+
+        turnNumber = Number.isInteger(state.turnNumber)
+            ? state.turnNumber : 1;
+
+        roundNumber = Number.isInteger(state.roundNumber)
+            ? state.roundNumber : 1;
+
+        rotation = Number.isFinite(state.rotation)
+            ? state.rotation : 0;
+
+        manageVisible = state.manageVisible===true;
+
+        currentIndex =
+            ((currentIndex % players.length) + players.length)
+            % players.length;
+
+    } catch(error) {
+        console.log("Could not load saved game.");
+    }
+}
+
+// Draw the player wheel.
+// Names stay horizontal while the wheel rotates.
+function renderWheel() {
+
+    const wheel = document.getElementById("wheel");
+
+    wheel.innerHTML="";
+
+    const count = players.length;
+    const radius = 37;
+
+    players.forEach((name,index)=>{
+
+        const angle =
+            (index/count)*Math.PI*2 - Math.PI/2;
+
+        const x = 50 + radius*Math.cos(angle);
+        const y = 50 + radius*Math.sin(angle);
+
+        const element = document.createElement("div");
+
+        element.className="player-position";
+
+        if(index===currentIndex) {
+            element.classList.add("active");
+        }
+
+        element.style.left=x+"%";
+        element.style.top=y+"%";
+
+        element.textContent=name;
+
+        wheel.appendChild(element);
+    });
+
+    wheel.style.transform=`rotate(${rotation}deg)`;
+
+    // Counter-rotate names so they always remain readable.
+    wheel.querySelectorAll(".player-position").forEach(element => {
+        element.style.transform=
+            `translate(-50%,-50%) rotate(${-rotation}deg)`;
+    });
+}
+
+// Update the full interface.
+function render() {
+
+    document.getElementById("turnDisplay").textContent=turnNumber;
+    document.getElementById("roundDisplay").textContent=roundNumber;
+
+    document.getElementById("currentName").textContent=
+        players[currentIndex];
+
+    document.getElementById("positionDisplay").textContent=
+        `Player ${currentIndex+1} of ${players.length}`;
+
+    renderWheel();
+    renderPlayerList();
+
+    document.getElementById("manageContent")
+        .classList.toggle("visible",manageVisible);
+
+    document.getElementById("manageArrow").textContent=
+        manageVisible ? "−" : "＋";
+
+    saveState();
+}
+
+// Advance to the next player.
+function nextTurn() {
+
+    if(players.length===0) return;
+
+    const previousIndex=currentIndex;
+
+    currentIndex=(currentIndex+1)%players.length;
+
+    turnNumber++;
+
+    // A round completes when the last player moves
+    // back to the first player.
+    if(previousIndex===players.length-1 && currentIndex===0) {
+        roundNumber++;
+    }
+
+    // Rotate one player position clockwise.
+    rotation -= 360/players.length;
+
+    render();
+}
+
+// Show or hide player management.
+function toggleManage() {
+
+    manageVisible=!manageVisible;
+
+    render();
+}
+
+// Render player editing controls.
+function renderPlayerList() {
+
+    const list=document.getElementById("playerList");
+
+    list.innerHTML="";
+
+    players.forEach((name,index)=>{
+
+        const row=document.createElement("div");
+
+        row.className="player-row";
+
+        const input=document.createElement("input");
+
+        input.type="text";
+        input.value=name;
+        input.maxLength=24;
+        input.setAttribute("aria-label",`Player ${index+1} name`);
+
+        input.onchange=()=>{
+
+            const newName=input.value.trim();
+
+            if(newName) {
+                players[index]=newName;
+            } else {
+                input.value=players[index];
+            }
+
+            render();
+        };
+
+        const remove=document.createElement("button");
+
+        remove.className="remove-button";
+        remove.textContent="×";
+        remove.title="Remove player";
+
+        remove.onclick=()=>removePlayer(index);
+
+        remove.disabled=players.length<=1;
+
+        row.appendChild(input);
+        row.appendChild(remove);
+
+        list.appendChild(row);
+    });
+}
+
+// Add another player.
+function addPlayer() {
+
+    players.push(`Player ${players.length+1}`);
+
+    render();
+}
+
+// Remove a player.
+function removePlayer(index) {
+
+    if(players.length<=1) return;
+
+    const removedCurrent=index===currentIndex;
+
+    players.splice(index,1);
+
+    if(index<currentIndex) {
+        currentIndex--;
+    } else if(removedCurrent && currentIndex>=players.length) {
+        currentIndex=0;
+    }
+
+    currentIndex=Math.max(
+        0,
+        Math.min(currentIndex,players.length-1)
+    );
+
+    rotation=0;
+
+    render();
+}
+
+// Save edited player names.
+function savePlayers() {
+
+    players=players.map((name,index)=>{
+        const clean=name.trim();
+        return clean || `Player ${index+1}`;
+    });
+
+    currentIndex=Math.min(currentIndex,players.length-1);
+
+    rotation=0;
+
+    render();
+}
+
+// Reset counters and return to first player.
+function resetGame() {
+
+    const confirmed=confirm(
+        "Reset the turn and round counters and start from the first player?"
+    );
+
+    if(!confirmed) return;
+
+    currentIndex=0;
+    turnNumber=1;
+    roundNumber=1;
+    rotation=0;
+
+    render();
+}
+
+// Start.
+loadState();
+render();
+
+</script>
+
+</body>
+</html>
